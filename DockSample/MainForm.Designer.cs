@@ -55,6 +55,8 @@ namespace DockSample
             this.menuItemLockLayout = new System.Windows.Forms.ToolStripMenuItem();
             this.menuItemShowDocumentIcon = new System.Windows.Forms.ToolStripMenuItem();
             this.menuItem3 = new System.Windows.Forms.ToolStripSeparator();
+            this.menuItemSchemaVS2022Light = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuItemSchemaVS2022Dark = new System.Windows.Forms.ToolStripMenuItem();
             this.menuItemSchemaVS2015Light = new System.Windows.Forms.ToolStripMenuItem();
             this.menuItemSchemaVS2015Blue = new System.Windows.Forms.ToolStripMenuItem();
             this.menuItemSchemaVS2015Dark = new System.Windows.Forms.ToolStripMenuItem();
@@ -97,6 +99,8 @@ namespace DockSample
             this.itemBToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.disabledItemToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.dockPanel = new WeifenLuo.WinFormsUI.Docking.DockPanel();
+            this.vS2022LightTheme1 = new WeifenLuo.WinFormsUI.Docking.VS2022LightTheme();
+            this.vS2022DarkTheme1 = new WeifenLuo.WinFormsUI.Docking.VS2022DarkTheme();
             this.vS2015DarkTheme1 = new WeifenLuo.WinFormsUI.Docking.VS2015DarkTheme();
             this.vS2015BlueTheme1 = new WeifenLuo.WinFormsUI.Docking.VS2015BlueTheme();
             this.vS2005Theme1 = new WeifenLuo.WinFormsUI.Docking.VS2005Theme();
@@ -303,6 +307,8 @@ namespace DockSample
             this.menuItemLockLayout,
             this.menuItemShowDocumentIcon,
             this.menuItem3,
+            this.menuItemSchemaVS2022Light,
+            this.menuItemSchemaVS2022Dark,
             this.menuItemSchemaVS2015Light,
             this.menuItemSchemaVS2015Blue,
             this.menuItemSchemaVS2015Dark,
@@ -345,6 +351,20 @@ namespace DockSample
             // 
             this.menuItem3.Name = "menuItem3";
             this.menuItem3.Size = new System.Drawing.Size(252, 6);
+            // 
+            // menuItemSchemaVS2022Light
+            // 
+            this.menuItemSchemaVS2022Light.Name = "menuItemSchemaVS2022Light";
+            this.menuItemSchemaVS2022Light.Size = new System.Drawing.Size(255, 22);
+            this.menuItemSchemaVS2022Light.Text = "Schema: VS2022 Light";
+            this.menuItemSchemaVS2022Light.Click += new System.EventHandler(this.SetSchema);
+            // 
+            // menuItemSchemaVS2022Dark
+            // 
+            this.menuItemSchemaVS2022Dark.Name = "menuItemSchemaVS2022Dark";
+            this.menuItemSchemaVS2022Dark.Size = new System.Drawing.Size(255, 22);
+            this.menuItemSchemaVS2022Dark.Text = "Schema: VS2022 Dark";
+            this.menuItemSchemaVS2022Dark.Click += new System.EventHandler(this.SetSchema);
             // 
             // menuItemSchemaVS2015Light
             // 
@@ -764,6 +784,10 @@ namespace DockSample
         private System.Windows.Forms.ToolStripMenuItem menuItemSchemaVS2015Light;
         private System.Windows.Forms.ToolStripMenuItem menuItemSchemaVS2015Blue;
         private System.Windows.Forms.ToolStripMenuItem menuItemSchemaVS2015Dark;
+        private System.Windows.Forms.ToolStripMenuItem menuItemSchemaVS2022Light;
+        private System.Windows.Forms.ToolStripMenuItem menuItemSchemaVS2022Dark;
+        private WeifenLuo.WinFormsUI.Docking.VS2022LightTheme vS2022LightTheme1;
+        private WeifenLuo.WinFormsUI.Docking.VS2022DarkTheme vS2022DarkTheme1;
         private WeifenLuo.WinFormsUI.Docking.VS2015LightTheme vS2015LightTheme1;
         private WeifenLuo.WinFormsUI.Docking.VS2015BlueTheme vS2015BlueTheme1;
         private WeifenLuo.WinFormsUI.Docking.VS2015DarkTheme vS2015DarkTheme1;

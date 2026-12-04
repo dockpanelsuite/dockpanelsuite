@@ -726,7 +726,7 @@ namespace WeifenLuo.WinFormsUI.Docking
             else
                 return DockHelper.IsDockStateValid(dockState, DockAreas);
         }
-#if NET35 || NET40
+#if NETFRAMEWORK
         public ContextMenu TabPageContextMenu { get; set; }
 #endif
         public string ToolTipText { get; set; }

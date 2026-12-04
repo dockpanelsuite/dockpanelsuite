@@ -23,7 +23,7 @@ namespace DockSample
         public MainForm()
         {
             InitializeComponent();
-
+            
             AutoScaleMode = AutoScaleMode.Dpi;
 
             SetSplashScreen();
@@ -220,6 +220,16 @@ namespace DockSample
                 this.dockPanel.Theme = this.vS2015DarkTheme1;
                 this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2015, vS2015DarkTheme1);
             }
+            else if (sender == this.menuItemSchemaVS2022Light)
+            {
+                this.dockPanel.Theme = this.vS2022LightTheme1;
+                this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2022, vS2022LightTheme1);
+            }
+            else if (sender == this.menuItemSchemaVS2022Dark)
+            {
+                this.dockPanel.Theme = this.vS2022DarkTheme1;
+                this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2022, vS2022DarkTheme1);
+            }
 
             menuItemSchemaVS2005.Checked = (sender == menuItemSchemaVS2005);
             menuItemSchemaVS2003.Checked = (sender == menuItemSchemaVS2003);
@@ -232,6 +242,8 @@ namespace DockSample
             menuItemSchemaVS2015Light.Checked = (sender == menuItemSchemaVS2015Light);
             menuItemSchemaVS2015Blue.Checked = (sender == menuItemSchemaVS2015Blue);
             menuItemSchemaVS2015Dark.Checked = (sender == menuItemSchemaVS2015Dark);
+            menuItemSchemaVS2022Light.Checked = (sender == menuItemSchemaVS2022Light);
+            menuItemSchemaVS2022Dark.Checked = (sender == menuItemSchemaVS2022Dark);
             if (dockPanel.Theme.ColorPalette != null)
             {
                 statusBar.BackColor = dockPanel.Theme.ColorPalette.MainWindowStatusBarDefault.Background;
