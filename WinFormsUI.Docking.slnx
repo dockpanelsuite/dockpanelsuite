@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Themes/">
+    <Project Path="WinFormsUI/ThemeVS2003.csproj" />
+    <Project Path="WinFormsUI/ThemeVS2005.csproj" />
+    <Project Path="WinFormsUI/ThemeVS2005Multithreading.csproj" />
+    <Project Path="WinFormsUI/ThemeVS2012.csproj" />
+    <Project Path="WinFormsUI/ThemeVS2013.csproj" />
+    <Project Path="WinFormsUI/ThemeVS2015.csproj" />
+    <Project Path="WinFormsUI/ThemeVS2022.csproj" />
+  </Folder>
+  <Folder Name="/UnitTesting/">
+    <Project Path="Tests/Tests.csproj" />
+    <Project Path="Tests2/Tests2.csproj" />
+    <Project Path="Tests3/Tests3.csproj" />
+  </Folder>
+  <Project Path="DockSample/DockSample.csproj" />
+  <Project Path="WinFormsUI/WinFormsUI.csproj" />
+</Solution>

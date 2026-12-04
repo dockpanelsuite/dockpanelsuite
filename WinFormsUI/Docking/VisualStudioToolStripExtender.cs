@@ -119,7 +119,8 @@ namespace WeifenLuo.WinFormsUI.Docking
             Vs2010,
             Vs2012,
             Vs2013,
-            Vs2015
+            Vs2015,
+            Vs2022
         }
     }
 }

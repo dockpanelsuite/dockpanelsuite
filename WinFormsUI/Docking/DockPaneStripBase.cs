@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Security.Permissions;
 using System.Diagnostics.CodeAnalysis;
 
@@ -141,7 +142,19 @@ namespace WeifenLuo.WinFormsUI.Docking
 
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             SetStyle(ControlStyles.Selectable, false);
+            SetStyle(ControlStyles.StandardDoubleClick, false);
             AllowDrop = true;
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int CS_DBLCLKS = 0x0008;
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle &= ~CS_DBLCLKS;
+                return cp;
+            }
         }
 
         private DockPane m_dockPane;
@@ -193,6 +206,11 @@ namespace WeifenLuo.WinFormsUI.Docking
             return true;
         }
 
+        protected virtual bool IsCloseButtonHit(int index, Point point)
+        {
+            return false;
+        }
+
         public abstract GraphicsPath GetOutline(int index);
 
         protected internal virtual Tab CreateTab(IDockContent content)
@@ -201,16 +219,81 @@ namespace WeifenLuo.WinFormsUI.Docking
         }
 
         private Rectangle _dragBox = Rectangle.Empty;
+        private WeakReference<IDockContent> m_lastClickContent;
+        private Point m_lastClickLocation;
+        private long m_lastClickTimestamp;
+
+        private void ClearLastClick()
+        {
+            m_lastClickContent = null;
+            m_lastClickLocation = Point.Empty;
+            m_lastClickTimestamp = 0;
+        }
+
+        private bool IsTabBodyDoubleClick(IDockContent content, Point location, long timestamp)
+        {
+            IDockContent lastContent;
+            if (m_lastClickContent == null || !m_lastClickContent.TryGetTarget(out lastContent) || lastContent != content)
+                return false;
+
+            long elapsedMs = (timestamp - m_lastClickTimestamp) * 1000 / Stopwatch.Frequency;
+            if (elapsedMs > SystemInformation.DoubleClickTime)
+                return false;
+
+            Size doubleClickSize = SystemInformation.DoubleClickSize;
+            var doubleClickRect = new Rectangle(
+                m_lastClickLocation.X - (doubleClickSize.Width / 2),
+                m_lastClickLocation.Y - (doubleClickSize.Height / 2),
+                doubleClickSize.Width,
+                doubleClickSize.Height);
+            return doubleClickRect.Contains(location);
+        }
+
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            int index = HitTest();
+            int index = HitTest(e.Location);
             if (index != -1)
             {
                 if (e.Button == MouseButtons.Middle)
                 {
                     // Close the specified content.
                     TryCloseTab(index);
+                }
+                else if (e.Button == MouseButtons.Left)
+                {
+                    IDockContent content = Tabs[index].Content;
+                    if (IsCloseButtonHit(index, e.Location))
+                    {
+                        ClearLastClick();
+                    }
+                    else
+                    {
+                        long now = Stopwatch.GetTimestamp();
+                        if (IsTabBodyDoubleClick(content, e.Location, now))
+                        {
+                            ClearLastClick();
+                            _dragBox = Rectangle.Empty;
+                            if (DockPane.DockPanel.AllowEndUserDocking &&
+                                content.DockHandler.CheckDockState(!content.DockHandler.IsFloat) != DockState.Unknown)
+                            {
+                                content.DockHandler.IsFloat = !content.DockHandler.IsFloat;
+                            }
+
+                            return;
+                        }
+
+                        m_lastClickContent = new WeakReference<IDockContent>(content);
+                        m_lastClickLocation = e.Location;
+                        m_lastClickTimestamp = now;
+                    }
+
+                    if (DockPane.ActiveContent != content)
+                    {
+                        // Test if the content should be active
+                        if (MouseDownActivateTest(e))
+                            DockPane.ActiveContent = content;
+                    }
                 }
                 else
                 {
@@ -221,8 +304,11 @@ namespace WeifenLuo.WinFormsUI.Docking
                         if (MouseDownActivateTest(e))
                             DockPane.ActiveContent = content;
                     }
-
                 }
+            }
+            else if (e.Button == MouseButtons.Left)
+            {
+                ClearLastClick();
             }
 
             if (e.Button == MouseButtons.Left)
@@ -237,7 +323,7 @@ namespace WeifenLuo.WinFormsUI.Docking
         {
             base.OnMouseMove(e);
 
-            if (e.Button != MouseButtons.Left || _dragBox.Contains(e.Location)) 
+            if (e.Button != MouseButtons.Left || _dragBox.IsEmpty || _dragBox.Contains(e.Location))
                 return;
 
             if (DockPane.ActiveContent == null)
@@ -259,8 +345,9 @@ namespace WeifenLuo.WinFormsUI.Docking
 
         protected bool TryCloseTab(int index)
         {
-            if (index >= 0 || index < Tabs.Count)
+            if (index >= 0 && index < Tabs.Count)
             {
+                ClearLastClick();
                 // Close the specified content.
                 IDockContent content = Tabs[index].Content;
                 DockPane.CloseContent(content);
@@ -287,6 +374,9 @@ namespace WeifenLuo.WinFormsUI.Docking
         {
             base.OnMouseUp(e);
 
+            if (e.Button == MouseButtons.Left)
+                _dragBox = Rectangle.Empty;
+
             if (e.Button == MouseButtons.Right)
                 ShowTabPageContextMenu(new Point(e.X, e.Y));
         }
@@ -294,23 +384,7 @@ namespace WeifenLuo.WinFormsUI.Docking
         [SecurityPermission(SecurityAction.LinkDemand, Flags = SecurityPermissionFlag.UnmanagedCode)]
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == (int)Win32.Msgs.WM_LBUTTONDBLCLK)
-            {
-                base.WndProc(ref m);
-
-                int index = HitTest();
-                if (DockPane.DockPanel.AllowEndUserDocking && index != -1)
-                {
-                    IDockContent content = Tabs[index].Content;
-                    if (content.DockHandler.CheckDockState(!content.DockHandler.IsFloat) != DockState.Unknown)
-                        content.DockHandler.IsFloat = !content.DockHandler.IsFloat;	
-                }
-
-                return;
-            }
-
             base.WndProc(ref m);
-            return;
         }
 
         protected override void OnDragOver(DragEventArgs drgevent)

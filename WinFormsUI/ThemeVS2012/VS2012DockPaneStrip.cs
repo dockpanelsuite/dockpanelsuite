@@ -1219,6 +1219,7 @@ namespace WeifenLuo.WinFormsUI.Docking
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            this.m_suspendDrag = false;
             if (IsMouseDown)
                 IsMouseDown = false;
         }
@@ -1227,7 +1228,7 @@ namespace WeifenLuo.WinFormsUI.Docking
         {
             base.OnMouseDown(e);
             // suspend drag if mouse is down on active close button.
-            this.m_suspendDrag = ActiveCloseHitTest(e.Location);
+            this.m_suspendDrag = e.Button == MouseButtons.Left && IsCloseButtonHit(HitTest(e.Location), e.Location);
             if (!IsMouseDown)
                 IsMouseDown = true;
         }
@@ -1284,17 +1285,60 @@ namespace WeifenLuo.WinFormsUI.Docking
             if (e.Button != MouseButtons.Left || Appearance != DockPane.AppearanceStyle.Document)
                 return;
 
-            var indexHit = HitTest();
+            var indexHit = HitTest(e.Location);
             if (indexHit > -1)
-                TabCloseButtonHit(indexHit);
+                TabCloseButtonHit(indexHit, e.Location);
         }
 
-        private void TabCloseButtonHit(int index)
+        private void TabCloseButtonHit(int index, Point mousePos)
         {
-            var mousePos = PointToClient(MousePosition);
-            var tabRect = GetTabBounds(Tabs[index]);
-            if (tabRect.Contains(ActiveClose) && ActiveCloseHitTest(mousePos))
+            if (this.m_suspendDrag && IsCloseButtonHit(index, mousePos))
+            {
                 TryCloseTab(index);
+                if (!IsDisposed)
+                {
+                    CalculateTabs();
+                    UpdateHoverState(mousePos);
+                }
+            }
+        }
+
+        private void UpdateHoverState(Point mousePos)
+        {
+            int index = HitTest(mousePos);
+            bool tabUpdate = false;
+            bool buttonUpdate = false;
+            if (index != -1)
+            {
+                var tab = Tabs[index] as TabVS2012;
+                if (Appearance == DockPane.AppearanceStyle.ToolWindow || Appearance == DockPane.AppearanceStyle.Document)
+                {
+                    tabUpdate = SetMouseOverTab(tab.Content == DockPane.ActiveContent ? null : tab.Content);
+                }
+
+                var closeButtonRect = GetCloseButtonRect(index);
+                buttonUpdate = SetActiveClose(closeButtonRect.Contains(mousePos) ? closeButtonRect : Rectangle.Empty);
+            }
+            else
+            {
+                tabUpdate = SetMouseOverTab(null);
+                buttonUpdate = SetActiveClose(Rectangle.Empty);
+            }
+
+            if (tabUpdate || buttonUpdate)
+                Invalidate();
+        }
+
+        private Rectangle GetCloseButtonRect(int index)
+        {
+            if (Appearance != DockPane.AppearanceStyle.Document || index < 0 || index >= Tabs.Count)
+                return Rectangle.Empty;
+
+            var tabRect = GetTabRectangle(index);
+            if (Tabs[index].Content == DockPane.ActiveContent)
+                tabRect.Intersect(TabsRectangle);
+
+            return GetCloseButtonRect(tabRect);
         }
 
         private Rectangle GetCloseButtonRect(Rectangle rectTab)
@@ -1443,20 +1487,15 @@ namespace WeifenLuo.WinFormsUI.Docking
             if (result && (e.Button == MouseButtons.Left) && (Appearance == DockPane.AppearanceStyle.Document))
             {
                 // don't activate if mouse is down on active close button
-                result = !ActiveCloseHitTest(e.Location);
+                result = !IsCloseButtonHit(HitTest(e.Location), e.Location);
             }
             return result;
         }
 
-        private bool ActiveCloseHitTest(Point ptMouse)
+        protected override bool IsCloseButtonHit(int index, Point point)
         {
-            bool result = false;
-            if (!ActiveClose.IsEmpty)
-            {
-                var mouseRect = new Rectangle(ptMouse, new Size(1, 1));
-                result = ActiveClose.IntersectsWith(mouseRect);
-            }
-            return result;
+            var closeButtonRect = GetCloseButtonRect(index);
+            return !closeButtonRect.IsEmpty && closeButtonRect.Contains(point);
         }
 
         protected override Rectangle GetTabBounds(Tab tab)
