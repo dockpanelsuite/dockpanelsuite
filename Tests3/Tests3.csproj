@@ -19,4 +19,8 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>
 
+  <Target Name="CopyAppConfigForTestHost" AfterTargets="Build">
+    <Copy SourceFiles="App.config" DestinationFiles="$(OutputPath)testhost.dll.config" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

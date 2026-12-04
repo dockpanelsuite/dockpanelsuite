@@ -10,7 +10,7 @@ if ($null -eq $cert) {
 
 Write-Host "Certificate found."
 
-Remove-Item -Path .\*.nupkg
+Remove-Item -Path .\*.nupkg -ErrorAction SilentlyContinue
 $nuget = ".\.nuget\nuget.exe"
 & $nuget update /self | Write-Debug
 
@@ -18,6 +18,11 @@ Copy-Item .\WinFormsUI\bin\Release\*.nupkg -Destination .
 
 Write-Host "Sign NuGet packages."
 & $nuget sign *.nupkg -CertificateSubjectName "Yang Li" -Timestamper http://timestamp.digicert.com | Write-Debug
+if ($LASTEXITCODE -ne 0)
+{
+    Write-Host "Failed to sign NuGet packages. Exit."
+    exit $LASTEXITCODE
+}
 & $nuget verify -All *.nupkg | Write-Debug
 if ($LASTEXITCODE -ne 0)
 {
